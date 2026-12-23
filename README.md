@@ -40,7 +40,7 @@ py -3.12 -m venv .venv
 
 All six experiments took about **3 minutes** on my MacBook Pro. Experiment 3 took the longest. The run time will depend on your computer.
 
-The script prints the results as it runs and saves the figures as vector PDFs and the tables as CSV files in the folder where you ran it. Running it again replaces those nine files. Any copies in `results/` stay unchanged.I kept copies of the five PDFs in [Experiment figures](Experiment%20figures/) and the four CSVs in [Experiment tables](Experiment%20tables/) so you can compare them with a fresh run.
+The script prints the results as it runs and saves the figures as vector PDFs and the tables as CSV files in the folder where you ran it. Running it again replaces those nine files. Any copies in `results/` stay unchanged.I kept copies of the five PDFs in [Experiment figures](Experiment%20Figures/) and the four CSVs in [Experiment tables](Experiment%20Tables/) so you can compare them with a fresh run.
 
 ## How to check the results
 
