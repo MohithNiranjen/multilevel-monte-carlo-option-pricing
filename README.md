@@ -3,19 +3,21 @@
 Mohith Niranjen R K  
 MATH-GA.2043 Scientific Computing, New York University, Fall 2026
 
-When we price an option by simulation, do we need the finest time grid for every path? I compared plain Monte Carlo (MC) and multilevel Monte Carlo (MLMC) using Euler–Maruyama and Milstein to see how much work we could save.
+When we price an option by simulation, do we need the finest time grid for every path? I ran six experiments to see how much work I could save by switching from plain Monte Carlo (MC) to multilevel Monte Carlo (MLMC). I tried both Euler–Maruyama and Milstein.
 
-In plain MC, I used the finest grid for every path. With MLMC, I first estimated the price on a coarse grid. I then used the same Brownian motion for each pair of fine and coarse paths. When the two payoffs are close, we can estimate their average difference using fewer paths on the finer grid.
+With plain MC, I used the finest grid for every path. With MLMC, I first estimated the price on a coarse grid. Each time I made the grid finer, I only had to estimate how much the price changed.
 
-I used a European call first because I could check two things separately. In Experiment 1, I knew the exact stock price at maturity for the same Brownian path. In Experiment 3, I used the Black–Scholes price to check how close my estimates were to the option price.
+Say I take 64 steps on the fine grid and 32 on the coarse grid. I add the first two Brownian increments on the fine grid to get the first coarse increment, then the next two to get the second, and so on. Both paths then use the same Brownian motion. I call the difference between their discounted payoffs the correction. If it varies very little from pair to pair, I need fewer pairs to estimate its mean.
+
+I started with a European call because I could check two things separately. In Experiment 1, I compared the final stock price with the exact value on the same Brownian path. In Experiment 3, I compared the estimated option price with the Black–Scholes price.
 
 ## How to reproduce my results
 
-Run `RUNME.py` once to generate all five figures and four tables in my report. The code simulates the stock prices, so you do not need any data files or a notebook.
+Run `RUNME.py` once to make all five figures and four tables in the report. The code simulates the stock prices, so you don't need any external data or a notebook.
 
 1. Clone this repository or select **Code → Download ZIP** on GitHub and unzip it.
-2. Open a terminal in the folder that contains `RUNME.py`, `mlmc_core.py` and `requirements.txt`.
-3. Use Python 3.10 or later and follow the commands for your system. I used Python 3.10.15. Python 3.11 and 3.12 use the same package versions.
+2. Open a terminal in the folder containing `RUNME.py`, `mlmc_core.py` and `requirements.txt`.
+3. Use Python 3.10 or later and run the commands below for your system. I used Python 3.10.15.
 
 ### macOS or Linux
 
@@ -28,7 +30,7 @@ python RUNME.py
 
 ### Windows PowerShell
 
-The commands below use Python 3.12. If you have Python 3.10 or 3.11, change `-3.12` in the first line to match your version.
+These commands use Python 3.12. If you have Python 3.10 or 3.11, change `-3.12` in the first line to match your version.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -36,56 +38,76 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe RUNME.py
 ```
 
-The full run took about three minutes on my MacBook Pro. It may take longer on another computer. Experiment 3 took the most time. The script prints the results as it runs and saves the PDF figures and CSV tables in the same folder. Running it again replaces these files.
+All six experiments took about **3 minutes** on my MacBook Pro. Experiment 3 took the longest. The run time will depend on your computer.
+
+The script prints the results as it runs and saves the figures as vector PDFs and the tables as CSV files in the folder where you ran it. Running it again replaces those nine files. Any copies in `results/` stay unchanged.
 
 ## How to check the results
 
-The first two lines should read
+The first two lines should look like this.
 
 ```text
 Euler slope: 0.5
 Milstein slope: 1.0
 ```
 
-Once the run finishes, open `table1_cost.csv`. Look for the row with `scheme = Milstein`, `M = 2` and `eps = 0.0005`. This is the comparison I used in the conclusion of my report.
+For a quick check of Table 1, open `table1_cost.csv` and find the row with `scheme = Milstein`, `M = 2` and `eps = 0.0005`. Here, `M = 2` means I doubled the number of steps at each level, and `eps` is the target root-mean-square error (RMSE).
 
-| Method | Estimated number of time steps | Root-mean-square error divided by the target |
+| Method | Estimated work in time steps | RMSE divided by the target |
 | --- | ---: | ---: |
 | Plain MC | 2,789,237 | 0.89 |
 | MLMC | 228,144 | 0.90 |
 
-The errors were close. Dividing 2,789,237 by 228,144 gives the **12.2** in the `saving` column. I counted time steps. The saving in seconds can be different because each step can take a different amount of time.
+I used this example in my conclusion because the errors over ten runs were so close. Plain MC took about **12.2 times as many steps** as MLMC (2,789,237 divided by 228,144). That's how I got the value in the `saving` column. The saving in seconds can differ because the time per step depends on the scheme and the number of stocks.
 
 ## Where to find each experiment
 
-| Experiment | What I checked | Files made by `RUNME.py` |
+| Experiment | What I wanted to check | Files made by `RUNME.py` |
 | --- | --- | --- |
-| 1 | How close is the stock price at maturity to the exact price on the same path? | `fig1_strong_error.pdf` |
-| 2 | How quickly do the mean and variance of the difference between fine and coarse payoffs fall? | `fig2_level_decay.pdf` |
+| 1 | How close do Euler and Milstein get to the exact stock price at maturity? | `fig1_strong_error.pdf` |
+| 2 | How do the mean and variance of the correction change each time I halve the step size? | `fig2_level_decay.pdf` |
 | 3 | How much work does each method take, and how close does it get to the target error? | `fig3_cost.pdf`, `table1_cost.csv` |
-| 4 | With 64 steps on the finest grid, how much does it matter where we put the samples? | `table2_levels.csv` |
-| 5 | What changes for a digital call and for baskets of 5 and 10 stocks? | `fig4_options.pdf`, `table3_options.csv` |
-| 6 | What happens to the saving as volatility goes from 5% to 80%? | `fig5_volatility.pdf`, `table4_volatility.csv` |
+| 4 | With 64 steps on the finest grid, how much work do I save by choosing the path count for each level? | `table2_levels.csv` |
+| 5 | How does a digital call compare with calls on baskets of 5 and 10 stocks? | `fig4_options.pdf`, `table3_options.csv` |
+| 6 | How much work does MLMC save as volatility goes from 5% to 80%? | `fig5_volatility.pdf`, `table4_volatility.csv` |
 
-### How I counted the work
+## How I counted the work
 
-In Experiment 3, I ran MLMC ten times for each case. The `L` column gives the largest level reached in those ten runs. I estimated plain MC work by multiplying the average number of plain MC paths by the average number of steps on the finest grids selected by MLMC.
+One plain MC path on the 64-step grid costs 64 steps. The MLMC pair I described above costs 64 + 32 = 96 steps. So how does MLMC save work? I can take most of the paths on the cheaper grids and use far fewer of these 96-step pairs.
 
-I ran plain MC ten times for each of the three larger error targets. At `0.0001` and `0.00005`, I ran it only once per case. This is why `plain_error` is blank in those rows and why the 179-fold saving is a projection.
+**Experiment 3.** I ran MLMC ten times for each combination of scheme, refinement factor and target. The finest grid could change from one run to the next. The `L` column gives the largest level reached in those ten runs. I estimated plain MC work by multiplying the average number of plain MC paths by the average number of steps on the finest grids chosen by MLMC.
 
-In Experiments 4–6, I used the measured variances to estimate how much work each method would need for the same sampling variance. I kept the finest grid at 64 steps. These comparisons do not check the pricing bias on that grid. In Table 2, `ratio` compares equal and optimal sample counts within MLMC. In Tables 3 and 4, `saving` compares plain MC with MLMC.
+For each of the three larger error targets, I also ran plain MC ten times per case. At `0.0001` and `0.00005`, I ran it only once per case, using the grid from the first MLMC run. That's why `plain_error` is blank in those rows. The **179-fold saving** for Milstein at the smallest target is a projection. I couldn't check the plain MC error over repeated runs there.
+
+**Experiments 4 to 6.** I fixed the finest grid at 64 steps. I used the variances I measured on each level to work out how many paths each method would need for the same sampling variance. I left out the work needed to estimate those variances. Taking more paths reduces the sampling error, but the bias from using 64 steps remains.
+
+- In Table 2, `ratio` is the work with equal sample counts divided by the work with the optimal counts.
+- In Tables 3 and 4, `saving` is the estimated work for plain MC divided by the estimated work for MLMC.
 
 ## Code and settings
 
-- `mlmc_core.py` simulates the paths, calculates the payoffs and implements plain MC and MLMC. To see how I paired the two grids, start with `coarsen` and `level_samples`.
-- `RUNME.py` runs the six experiments, fits the slopes and saves the figures and tables. The base random seed is `2043`.
-- `requirements.txt` lists the package versions. I used NumPy 1.26.4, SciPy 1.11.4 and Matplotlib 3.10.9 on a MacBook Pro with an M2 Max running macOS 27.2.1. For Python 3.13 and above, the file selects NumPy 2.3.5 and SciPy 1.17.0.
+- [mlmc_core.py](mlmc_core.py) simulates the stock prices, calculates the payoffs and implements both methods. To see how I paired the two grids, start with `coarsen` and `level_samples`.
+- [RUNME.py](RUNME.py) runs the six experiments, fits the slopes and saves the figures and tables. I used `2043` as the base random seed.
+- [requirements.txt](requirements.txt) lists the package versions. For Python 3.10 to 3.12, it selects the versions I used on my Mac. For Python 3.13 and later, the file selects NumPy 2.3.5 and SciPy 1.17.0.
 
-I used geometric Brownian motion with an initial stock price and strike of 1, a maturity of one year, a risk-free rate of 5% and volatility of 20%. Only Experiment 6 changes the volatility. In Experiment 5, the correlation between the Brownian motions of any two stocks in a basket is 0.25.
+I ran the code on a MacBook Pro with an M2 Max, macOS 27.2.1, Python 3.10.15, NumPy 1.26.4, SciPy 1.11.4 and Matplotlib 3.10.9.
+
+I used geometric Brownian motion with the initial stock price and strike both equal to 1, a maturity of one year, a risk-free rate of 5% and a volatility of 20%. Only Experiment 6 changes the volatility. In Experiment 5, I used a correlation of 0.25 between the Brownian motions of any two stocks in a basket.
 
 ## References
 
-- M. B. Giles (2008). Multilevel Monte Carlo path simulation. *Operations Research* 56(3), 607–617.
-- M. B. Giles (2008). Improved multilevel Monte Carlo convergence using the Milstein scheme. In *Monte Carlo and Quasi-Monte Carlo Methods 2006*, 343–358. Springer.
-- M. B. Giles (2015). Multilevel Monte Carlo methods. *Acta Numerica* 24, 259–328.
-- D. J. Higham (2001). An algorithmic introduction to numerical simulation of stochastic differential equations. *SIAM Review* 43(3), 525–546.
+I numbered the sources in the same order as in my report. I used Giles [3] for the European call example and the stopping rule, [4] to explain why the correction variance fell faster with Milstein, and [5] to work out how many paths to take on each level.
+
+I also discussed two ideas I didn't implement here. Collier and coauthors [6] use earlier runs to help choose the next sample counts. I started each target from scratch. Giles and Haji-Ali [10] split paths near maturity for the digital option. I used one payoff difference per pair.
+
+1. S. Heinrich (2001). [Multilevel Monte Carlo methods](https://doi.org/10.1007/3-540-45346-6_5). In S. Margenov, J. Waśniewski and P. Yalamov, eds., *Large-Scale Scientific Computing*, Lecture Notes in Computer Science 2179, 58–67. Springer.
+2. A. Kebaier (2005). [Statistical Romberg extrapolation: A new variance reduction method and applications to option pricing](https://doi.org/10.1214/105051605000000511). *Annals of Applied Probability* 15(4), 2681–2705.
+3. M. B. Giles (2008). [Multilevel Monte Carlo path simulation](https://doi.org/10.1287/opre.1070.0496). *Operations Research* 56(3), 607–617.
+4. M. B. Giles (2008). [Improved multilevel Monte Carlo convergence using the Milstein scheme](https://doi.org/10.1007/978-3-540-74496-2_20). In A. Keller, S. Heinrich and H. Niederreiter, eds., *Monte Carlo and Quasi-Monte Carlo Methods 2006*, 343–358. Springer.
+5. M. B. Giles (2015). [Multilevel Monte Carlo methods](https://doi.org/10.1017/S096249291500001X). *Acta Numerica* 24, 259–328.
+6. N. Collier, A.-L. Haji-Ali, F. Nobile, E. von Schwerin and R. Tempone (2015). [A continuation multilevel Monte Carlo algorithm](https://doi.org/10.1007/s10543-014-0511-3). *BIT Numerical Mathematics* 55(2), 399–432.
+7. F. Black and M. Scholes (1973). [The pricing of options and corporate liabilities](https://doi.org/10.1086/260062). *Journal of Political Economy* 81(3), 637–654.
+8. D. J. Higham (2001). [An algorithmic introduction to numerical simulation of stochastic differential equations](https://doi.org/10.1137/S0036144500378302). *SIAM Review* 43(3), 525–546.
+9. P. Glasserman (2004). [Discretization methods](https://doi.org/10.1007/978-0-387-21617-1_6). In *Monte Carlo Methods in Financial Engineering*, Chapter 6, 339–376. Springer, New York.
+10. M. B. Giles and A.-L. Haji-Ali (2024). [Multilevel path branching for digital options](https://doi.org/10.1214/24-AAP2083). *Annals of Applied Probability* 34(5), 4836–4862.
+
