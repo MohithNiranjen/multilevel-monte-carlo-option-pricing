@@ -1,7 +1,7 @@
 # Multilevel Monte Carlo for option pricing
 
 Mohith Niranjen R K  
-MATH-GA.2043 Scientific Computing, New York University, Fall 2026
+CSCI-GA 2112 Scientific Computing, New York University, Fall 2026
 
 When we price an option by simulation, do we need the finest time grid for every path? I ran six experiments to see how much work I could save by switching from plain Monte Carlo (MC) to multilevel Monte Carlo (MLMC). I tried both Euler–Maruyama and Milstein.
 
