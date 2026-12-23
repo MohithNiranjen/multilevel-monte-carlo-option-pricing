@@ -1,0 +1,9 @@
+option,scheme,rate,share_level_8,saving
+call,Euler,0.97,0.560842,15.6
+call,Milstein,1.95,0.559303,53.1
+digital,Euler,0.45,0.002807,1.4
+digital,Milstein,0.83,2.9e-05,14.9
+basket of 5,Euler,0.99,0.62822,19.4
+basket of 5,Milstein,1.96,0.63222,54.8
+basket of 10,Euler,0.99,0.64835,21.5
+basket of 10,Milstein,1.97,0.64883,54.2

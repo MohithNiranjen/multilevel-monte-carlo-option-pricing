@@ -1,0 +1,11 @@
+scheme,volatility,relative_var_Y,saving
+Euler,0.05,0.00134,40.7
+Euler,0.1,0.00361,27.8
+Euler,0.2,0.0109,15.7
+Euler,0.4,0.03018,7.1
+Euler,0.8,0.05754,2.8
+Milstein,0.05,0.00046,55.6
+Milstein,0.1,0.00047,55.4
+Milstein,0.2,0.00069,53.0
+Milstein,0.4,0.00325,40.2
+Milstein,0.8,0.03204,15.3
